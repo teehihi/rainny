@@ -21,7 +21,7 @@
   <div class="home-cast" aria-hidden="true"><i></i><img class="home-aunt" src="./assets/v5-patron-3.webp" alt=""><img class="home-kid" src="./assets/v5-hero.webp" width="500" height="580" alt=""></div>
   <section class="welcome"><div class="shop-banner" id="area"></div>
     <h1 aria-label="Mưa Tới!"><span>Mưa</span><span>Tới!</span><i aria-hidden="true"></i></h1>
-    <p id="scene-sub"></p><button id="start" type="button" class="start"></button><span id="best" class="best"></span>
+    <p id="scene-sub"></p><button id="start" type="button" class="start"></button><button type="button" id="home-arcade" class="best"></button><span id="best" hidden></span>
   </section>
   <div class="people" id="people" hidden></div><output class="notice" id="notice" aria-live="polite"></output>
   <div class="shop" aria-label="Umbrella counter"><div class="rail-shadow"></div><div class="counter-top"></div><div class="counter-front"></div>
@@ -29,6 +29,12 @@
     <div class="tray" id="tray"></div>
     <div class="instructions" id="instructions"></div>
   </div>
+  <section id="schedule" hidden aria-labelledby="schedule-title" aria-hidden="true">
+    <header class="route-head"><button id="schedule-close" type="button" aria-label="Về tiệm ô"><span aria-hidden="true">‹</span></button><h2 id="schedule-title"></h2></header>
+    <div class="route-field" id="shift-grid" role="group" aria-labelledby="schedule-title"></div>
+    <footer class="route-ticket"><div><small id="shift-meta"></small><h3 id="shift-name"></h3><p id="shift-goal"></p></div>
+      <button id="shift-start" class="start" type="button"></button></footer>
+  </section>
   <section id="overlay" class="overlay" hidden></section>
 </main>
 <script type="module" src="./game.js"></script></body></html>

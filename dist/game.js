@@ -1,4 +1,5 @@
-import { DAY, COMBO_STEP, QUICK_TIP, LAST_BUS, SEATS, BUS_BONUS, nextGoal, createRush, multiplierFor, rainAt } from './rules.js';
+import { COMBO_STEP, QUICK_TIP, LAST_BUS, SEATS, BUS_BONUS, nextGoal, createRush, multiplierFor } from './rules.js';
+import { shifts, completedCount, shiftPassed } from './shifts.js';
 import { tone, symbols, umbrella, portrait } from './art.js';
 
 const strings = {
@@ -28,6 +29,7 @@ const state = {
   lang: read('mua-lang', 'vi') === 'en' ? 'en' : 'vi',
   sound: read('mua-sound', '0') === '1',
   best: Math.max(0, Number(read('mua-best', '0')) || 0),
+  level:null, selected:0, completed:completedCount(read('mua-shifts-v1','0')),
   mode: 'home', game: null, newBest: false, goal: 1700, seed: Math.floor(Math.random() * 0xffffffff),
 };
 const $ = (key) => document.getElementById(key);
@@ -37,10 +39,71 @@ let audio, queueKey = '', nextFlashFrame = 0, lastFrame = 0, lastHud = {};
 function read(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
 function save(key, value) { try { localStorage.setItem(key, value); } catch { /* Storage can be disabled. */ } }
 function set(id, value) { const node = $(id); if(node.textContent !== String(value)) node.textContent = String(value); }
+const shiftWords = {
+  vi:{board:'Tuyến Hẻm 17', shift:'Ca', done:'Hoàn thành', locked:'Khóa', open:'Vào ca', home:'Về quầy',
+    arcade:'Săn kỷ lục · 60 giây', intro:'Mười ca trực dưới mái hiên Hẻm 17.', next:'Vào ca tiếp', retry:'Thử lại', back:'Bản đồ',
+    won:'Hoàn thành ca', lost:'Hết giờ', final:'Trọn 10 ca Hẻm 17!', close:'Về tiệm ô', bus:'Xe đón khách', timeLeft:'Thời gian còn lại',
+    metrics:{served:'Giao ô', bestCombo:'Chuỗi đúng',specials:'Phiếu đặc biệt',tips:'Tiền boa',buses:'Chuyến đủ khách',lilacs:'Ô mơ',points:'Điểm',busWaves:'Đợt đủ xe'},
+    goal:{served:n=>`Giao ô cho ${n} khách`,bestCombo:n=>`Giao đúng ${n} lượt liên tiếp`,specials:n=>`Giao ${n} phiếu đặc biệt`,tips:n=>`Nhận ${n} lần tiền boa`,buses:n=>`Đưa đủ ${n} chuyến xe`,lilacs:n=>`Giao ${n} ô mơ`,points:n=>`Đạt ${fmt(n)} điểm`,busWaves:()=>'Đủ một xe ở cả hai đợt'}},
+  en:{board:'Alley 17 route', shift:'Shift',done:'Completed',locked:'Locked',open:'Start shift',home:'Back to shop',
+    arcade:'High score · 60 seconds',intro:'Ten shifts under the awning of Alley 17.',next:'Next shift',retry:'Retry',back:'Route map',
+    won:'Shift complete',lost:'Time’s up',final:'All ten shifts complete!',close:'Back to shop',bus:'Boarding',timeLeft:'Time left',
+    metrics:{served:'Served',bestCombo:'Best streak',specials:'Specials',tips:'Tips',buses:'Full buses',lilacs:'Lilacs',points:'Points',busWaves:'Windows filled'},
+    goal:{served:n=>`Help ${n} customers`,bestCombo:n=>`Serve ${n} in a row`,specials:n=>`Serve ${n} special tickets`,tips:n=>`Earn ${n} quick tips`,buses:n=>`Fill ${n} buses`,lilacs:n=>`Serve ${n} lilac umbrellas`,points:n=>`Score ${fmt(n)} points`,busWaves:()=>'Fill a bus in both windows'}},
+};
+const sw=()=>shiftWords[state.lang];
+function shiftGoal(level){
+  const main=sw().goal[level.metric](level.target);
+  return level.minServed ? main+' · '+sw().goal.served(level.minServed) : main;
+}
+function progress(level,s){
+  let label=sw().metrics[level.metric]+' '+fmt(Math.min(level.target,s[level.metric]))+'/'+fmt(level.target);
+  if(level.minServed) label+=' · '+sw().metrics.served+' '+Math.min(s.served,level.minServed)+'/'+level.minServed;
+  return label;
+}
+// Centers are in the 400 × 456 street illustration's coordinate system.
+const stops=[[75,402],[180,378],[282,394],[308,311],[219,280],[119,286],[83,207],[150,151],[250,163],[302,77]];
+function layoutStops(){
+  for(const button of $('shift-grid').children){
+    const [x,y]=stops[Number(button.dataset.index)];
+    button.style.left=x/4+'%';button.style.top='clamp(30px, '+y/4.56+'%, calc(100% - 30px))';
+  }
+}
+function selectShift(index) {
+  state.selected=index;
+  const level=shifts[index], w=sw();
+  set('shift-meta',w.shift+' '+level.id+' · '+level.duration/1000+' s');
+  set('shift-name',level.name[state.lang]);set('shift-goal',shiftGoal(level));
+  set('shift-start',w.open+' '+level.id);
+}
+function openSchedule(){
+  state.level=null;state.game=null;mode('home');drawWords();
+  state.completed=Math.max(state.completed,completedCount(read('mua-shifts-v1','0')));
+  const w=sw();
+  set('schedule-title',w.board);
+  $('stage').dataset.screen='campaign';$('schedule').hidden=false;$('schedule').setAttribute('aria-hidden','false');
+  $('schedule-close').setAttribute('aria-label',w.home);
+  $('shift-grid').innerHTML=shifts.map((level,i)=>{
+    const status=i<state.completed?'done':i===state.completed?'ready':'locked';
+    const desc=status==='done'?w.done:status==='locked'?w.locked:w.open;
+    return `<button type="button" class="route-stop" data-status="${status}" data-index="${i}"
+      ${status==='locked'?'disabled':status==='ready'?'aria-current="step"':''} aria-label="${w.shift} ${level.id}, ${level.name[state.lang]}, ${desc}">
+      ${level.id}<i aria-hidden="true">${status==='done'?'✓':''}</i></button>`;
+  }).join('');
+  layoutStops();
+  selectShift(Math.min(state.completed,shifts.length-1));
+  $('shift-start').focus({preventScroll:true});
+  if (history.state?.screen !== 'campaign') history.pushState({screen:'campaign'},'','#route');
+}
+function beginShift(level){
+  if(level && level.id>state.completed+1)return;
+  if(!$('schedule').hidden)closeSchedule(true,false);
+  state.level=level; start();
+}
 function drawWords() {
   const l=t(); document.documentElement.lang=state.lang;
-  set('area',l.area); set('scene-sub',l.intro); set('counter-title',l.counter);
-  set('instructions',l.help); set('start',l.start); set('score-label',l.score);
+  set('area',l.area); set('scene-sub',sw().intro); set('counter-title',l.counter);
+  set('instructions',l.help); set('start',sw().board);set('home-arcade',sw().arcade); set('score-label',l.score);
   set('lang',state.lang==='vi'?'EN':'VI');
   document.querySelector('.switches').setAttribute('aria-label',state.lang==='vi'?'Điều khiển trò chơi':'Game controls');document.querySelector('.shop').setAttribute('aria-label',state.lang==='vi'?'Quầy ô':'Umbrella counter');
   $('stage').setAttribute('aria-label',state.lang==='vi'?'Phố Sài Gòn dưới mưa':'The Saigon alley in the rain');
@@ -52,6 +115,10 @@ function drawWords() {
   $('sound').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l4-4v14l-4-4H4z"/>${state.sound?'<path d="M16 8q5 4 0 8m2-11q7 7 0 14"/>':'<path d="m16 9 5 6m0-6-5 6"/>'}</svg>`;
   set('best',`${l.best}: ${state.best.toLocaleString(state.lang)}`);
   $('tray').innerHTML=l.colors.map((name,i)=>`<button type="button" class="pick" data-color="${i}" style="--tone:${tone[i]}" ${state.mode!=='play'?'disabled':''} aria-label="${name}, ${l.shapes[i]}, ${i+1}">${umbrella(i)}<b>${name}</b><span class="match-mark" aria-hidden="true">${symbols[i]}</span><kbd>${i+1}</kbd></button>`).join('');
+  if(state.level){
+    for(const button of $('tray').children)button.hidden=Number(button.dataset.color)>=state.level.colors;
+    set('counter-title',sw().shift+' '+state.level.id);
+  }else if(!state.game){$('tray').dataset.colors='4';}
   lastHud={}; queueKey='';
   updateHUD();
 }
@@ -90,42 +157,50 @@ function drawQueue() {
 }
 function updateHUD() {
   if(!state.game) { set('weather',t().rain[0]); return; }
-  const s=state.game.s, sec=Math.ceil((DAY-s.time)/1000), rain=rainAt(s.time);
+  const {s,duration,phaseAt}=state.game, phase=phaseAt(s.time), rain=phase.rain;
+  const sec=Math.ceil((duration-s.time)/1000), level=state.level, boarding=phase.bus;
   if(lastHud.sec!==sec) {set('clock',String(sec).padStart(2,'0'));$('clock').closest('.timer').classList.toggle('urgency',sec<=10);}
   const ready = state.mode==='play' && state.game.canDeliver();
   if(lastHud.ready!==ready) for(const button of $('tray').children) button.setAttribute('aria-disabled',String(!ready));
   if(lastHud.score!==s.points){
     set('score',String(s.points).padStart(3,'0'));
-    set('goal',`${s.points>=state.goal ? '✓ '+t().met : t().goal} ${fmt(state.goal)}`);
+    if(!level)set('goal',`${s.points>=state.goal ? '✓ '+t().met : t().goal} ${fmt(state.goal)}`);
+  }
+  if(level && (lastHud.objective!==s[level.metric] || lastHud.served!==s.served)){
+    set('goal',progress(level,s));
+  }
+  const teachColor=level?.id===1 && s.served<2 ? s.queue[0].color : null;
+  if(lastHud.teachColor!==teachColor){
+    for(const button of $('tray').children)button.classList.toggle('teach',Number(button.dataset.color)===teachColor);
   }
   if(lastHud.combo!==s.combo || lastHud.rain!==rain){
     const m=multiplierFor(s.combo);
     set('combo',s.combo>=2?`Combo ${s.combo} · ×${m}`:'');
     const help=m<3?t().tier(COMBO_STEP*m-s.combo,m+1):t().quick;
-    if(rain<2)set('instructions',s.combo?help:t().help);
+    if(!boarding)set('instructions',level?level.hint[state.lang]:s.combo?help:t().help);
   }
-  const arriving=s.time>=LAST_BUS-3000 && rain<2;
-  if(lastHud.rain!==rain || lastHud.arriving!==arriving){
-    set('weather',arriving?t().soon:t().rain[rain]);
-    $('weather').hidden=rain===2;
-    $('bus-ticket').hidden=rain!==2;
+  const arriving=!level && s.time>=LAST_BUS-3000 && !boarding;
+  if(lastHud.rain!==rain || lastHud.arriving!==arriving || lastHud.boarding!==boarding){
+    set('weather',level?level.name[state.lang]:arriving?t().soon:t().rain[rain]);
+    $('weather').hidden=boarding;
+    $('bus-ticket').hidden=!boarding;
     $('stage').dataset.rain=String(rain);
   }
   const paid=s.seats===0 && s.time-s.lastBusAt<850;
-  if(rain===2 && (lastHud.seats!==s.seats || lastHud.rain!==rain || lastHud.paid!==paid)){
+  if(boarding && (lastHud.boarding!==boarding || lastHud.seats!==s.seats || lastHud.rain!==rain || lastHud.paid!==paid)){
     const ticket=$('bus-ticket'), punches=paid?SEATS:s.seats;
-    set('bus-name',t().bus);
+    set('bus-name',level && level.id!==10 ? sw().bus:t().bus);
     set('instructions',paid?t().help:t().seatHelp(SEATS-s.seats));
     ticket.classList.toggle('paid',paid);
     [...ticket.querySelectorAll('i')].forEach((dot,i)=>dot.classList.toggle('full',i<punches));
     ticket.setAttribute('aria-label',`${t().bus} · ${punches}/${SEATS} · +${BUS_BONUS}`);
   }
-  $('timer-fill').style.transform=`scaleX(${1-s.time/DAY})`;
+  $('timer-fill').style.transform=`scaleX(${1-s.time/duration})`;
   drawQueue();
   const front=$('people').firstElementChild, remaining=1-s.queue[0].age/s.queue[0].limit;
   front.querySelector('.patience i').style.transform=`scaleX(${remaining})`;
   front.dataset.low=String(remaining<.3);
-  lastHud={sec,score:s.points,combo:s.combo,rain,ready,arriving,paid,seats:s.seats};
+  lastHud={objective:level?s[level.metric]:null,served:s.served,teachColor,boarding,sec,score:s.points,combo:s.combo,rain,ready,arriving,paid,seats:s.seats};
 }
 function unlock(){
   if(!state.sound) return;
@@ -142,9 +217,13 @@ function chirp(notes, spacing=.075) {
 }
 function toast(text) {const el=$('notice');set('notice',text);el.classList.remove('pop'); cancelAnimationFrame(nextFlashFrame);nextFlashFrame=requestAnimationFrame(()=>el.classList.add('pop'));clearTimeout(el.hideTimer);el.hideTimer=setTimeout(()=>el.classList.remove('pop'),1100);}
 function start() {
-  unlock(); state.game=createRush(state.seed); state.goal=nextGoal(state.best);
+  unlock(); state.game=createRush(state.level?.seed ?? state.seed,state.level); state.goal=nextGoal(state.best);
   cancelAnimationFrame(nextFlashFrame);clearTimeout($('notice').hideTimer);
   $('notice').classList.remove('pop');set('notice','');state.newBest=false;queueKey='';lastHud={};lastFrame=0;
+  const count=state.level?.colors ?? 4;
+  $('tray').dataset.colors=String(count);
+  for(const button of $('tray').children)button.hidden=Number(button.dataset.color)>=count;
+  set('counter-title',state.level?sw().shift+' '+state.level.id:t().counter);
   $('people').replaceChildren();mode('play');if(document.activeElement!==$('start')) $('pause').focus({preventScroll:true}); chirp([392,523,659]);
 }
 function mode(name) {
@@ -164,7 +243,21 @@ function mode(name) {
 }
 function overlay(focus) {
   const l=t(), s=state.game.s, done=state.mode==='results';
-  if(done){
+  if(done && state.level){
+    const level=state.level, w=sw(), passed=shiftPassed(level,s), last=level.id===shifts.length;
+    const title=passed?(last?w.final:w.won):w.lost;
+    $('overlay').innerHTML=`<div class="modal receipt shift-receipt" data-passed="${passed}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header><strong>HẺM 17</strong><small>${w.shift.toUpperCase()} ${level.id} / 10</small></header>
+      <h2 id="modal-title">${title}</h2><p class="receipt-name">${level.name[state.lang]}</p>
+      <div class="shift-tally">${progress(level,s)}</div><dl><div><dt>${l.scoreResult}</dt><dd>${fmt(s.points)}</dd></div>
+      <div><dt>${l.served}</dt><dd>${s.served}</dd></div>
+      <div><dt>${w.timeLeft}</dt><dd>${Math.ceil((level.duration-s.time)/1000)} s</dd></div></dl>
+      ${passed?'':`<p>${level.hint[state.lang]}</p>`}
+      <button id="modal-main" class="start" type="button">${passed?(last?w.back:w.next):w.retry}</button>
+      <div class="receipt-links">${passed?`<button type="button" data-retry>${w.retry}</button>`:''}
+      ${!passed||!last?`<button type="button" data-board>${w.back}</button>`:''}</div></div>`;
+    $('modal-main').onclick=()=>passed?(last?openSchedule():beginShift(shifts[level.id])):start();
+  }else if(done){
     const diff=s.points-state.goal;
     const detail=diff<0?l.short(fmt(-diff)):diff?l.cleared(fmt(diff)):l.matched;
     const stats=[[l.served,s.served],[l.combo,s.bestCombo],[l.trips+(s.buses?' (+'+fmt(s.buses*BUS_BONUS)+')':''),s.buses]];
@@ -177,7 +270,12 @@ function overlay(focus) {
   }else{
     $('overlay').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><small>${l.area}</small><h2 id="modal-title">${l.paused}</h2><p>${l.pauseDetail}</p><button type="button" id="modal-main" class="start">${l.resume}</button></div>`;
   }
-  $('modal-main').addEventListener('click',done?start:pause);
+  if(!done || !state.level){
+    $('modal-main').addEventListener('click',done?start:pause);
+    $('modal-main').insertAdjacentHTML('afterend',`<div class="receipt-links">${!done && state.level?`<button type="button" data-retry>${sw().retry}</button>`:''}<button type="button" data-board>${sw().back}</button></div>`);
+  }
+  $('overlay').querySelector('[data-retry]')?.addEventListener('click',start);
+  $('overlay').querySelector('[data-board]')?.addEventListener('click',openSchedule);
   if(focus) $('modal-main').focus({preventScroll:true});
 }
 function pause() {
@@ -185,12 +283,16 @@ function pause() {
   else if(state.mode==='pause') {lastFrame=0;mode('play');$('pause').focus({preventScroll:true});}
 }
 function finish() {
-  if(state.game.s.points>state.best) {state.best=state.game.s.points;state.newBest=true;save('mua-best',state.best);}
+  if(state.level && shiftPassed(state.level,state.game.s)){
+    state.completed=Math.max(state.completed,state.level.id,completedCount(read('mua-shifts-v1','0')));
+    save('mua-shifts-v1',state.completed);
+  }
+  if(!state.level && state.game.s.points>state.best) {state.best=state.game.s.points;state.newBest=true;save('mua-best',state.best);}
   set('best',`${t().best}: ${state.best.toLocaleString(state.lang)}`);
   mode('results');chirp([392,523,659,784],.11);
 }
 function pick(i) {
-  if(state.mode!=='play') return;
+  if(state.mode!=='play' || i>=(state.level?.colors ?? 4)) return;
   unlock();
   const result=state.game.deliver(i);
   if(!result) return;
@@ -218,6 +320,7 @@ function pick(i) {
     }
   }
   updateHUD();
+  if(state.level && shiftPassed(state.level,state.game.s))finish();
 }
 const pressed=new Map();
 $('tray').addEventListener('pointerdown',e=>{
@@ -232,13 +335,37 @@ $('tray').addEventListener('click',e=>{
   if(e.detail && ticket!==undefined && ticket!==state.game.s.queue[0].id)return;
   pick(Number(button.dataset.color));
 });
-$('start').addEventListener('click',start);$('pause').addEventListener('click',pause);
+$('start').addEventListener('click',openSchedule);
+function closeSchedule(goBack=true,restoreFocus=true){
+  if($('schedule').hidden)return;
+  $('schedule').hidden=true;$('schedule').setAttribute('aria-hidden','true');
+  delete $('stage').dataset.screen;
+  if(goBack && history.state?.screen==='campaign')history.back();
+  if(restoreFocus && state.mode==='home')$('start').focus({preventScroll:true});
+}
+$('schedule-close').onclick=()=>closeSchedule();
+addEventListener('resize',()=>{if(!$('schedule').hidden)layoutStops();});
+addEventListener('popstate',()=>{
+  if(history.state?.screen==='campaign' && $('schedule').hidden && state.mode!=='play')openSchedule();
+  else if(history.state?.screen!=='campaign' && !$('schedule').hidden)closeSchedule(false);
+});
+$('shift-grid').onclick=e=>{const button=e.target.closest('[data-index]');if(button && !button.disabled)beginShift(shifts[Number(button.dataset.index)]);};
+$('shift-start').onclick=()=>beginShift(shifts[state.selected]);
+$('shift-grid').onfocusin=e=>{const b=e.target.closest('[data-index]');if(b && !b.disabled)selectShift(Number(b.dataset.index));};
+$('home-arcade').onclick=()=>beginShift(null);
+$('pause').addEventListener('click',pause);
 $('sound').addEventListener('click',()=>{state.sound=!state.sound;save('mua-sound',state.sound?'1':'0');unlock();chirp([520,700]);drawWords();});
 $('lang').addEventListener('click',()=>{state.lang=state.lang==='vi'?'en':'vi';save('mua-lang',state.lang);drawWords();if(state.mode==='pause'||state.mode==='results')overlay(false);});
 addEventListener('keydown',e=>{
   if(e.repeat && e.key==='Enter' && state.mode==='play')e.preventDefault();
   if(e.repeat||e.altKey||e.ctrlKey||e.metaKey) return;
-  if(e.key==='Tab' && ['pause','results'].includes(state.mode)){e.preventDefault();$('modal-main').focus();return;}
+  if(!$('schedule').hidden){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();closeSchedule();}return;}
+  if(e.key==='Tab' && ['pause','results'].includes(state.mode)){
+    const buttons=$('overlay').querySelectorAll('button'), first=buttons[0],last=buttons[buttons.length-1];
+    if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+    if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+    return;
+  }
   if(e.key==='Escape'||e.key.toLowerCase()==='p'){if(state.mode==='play'||state.mode==='pause'){e.preventDefault();pause();}return;}
   if(/^[1-4]$/.test(e.key)&&state.mode==='play'){e.preventDefault();pick(Number(e.key)-1);}
 });
@@ -248,14 +375,15 @@ let frameHandle=0;
 function frame(now){
   const dt=lastFrame?Math.max(0,now-lastFrame):0;
   lastFrame=now;
-  const before=rainAt(state.game.s.time), result=state.game.step(dt);
-  if(state.game.s.time>=DAY){finish();return;}
-  const phase=rainAt(state.game.s.time);
-  if(before!==phase){toast(phase===1?t().mid:t().bus);chirp(phase===1?[392,523]:[659,523,784],.12);}
+  const before=state.game.phaseAt(state.game.s.time), result=state.game.step(dt);
+  if(state.game.s.time>=state.game.duration){finish();return;}
+  const phase=state.game.phaseAt(state.game.s.time);
+  if(before!==phase){toast(state.level?(phase.bus?sw().bus:t().rain[phase.rain]):phase.rain===1?t().mid:t().bus);chirp(phase.rain===1?[392,523]:[659,523,784],.12);}
   else if(result){toast(t().missed);chirp([246,174]);}
   updateHUD();frameHandle=requestAnimationFrame(frame);
 }
 drawWords();
+if(state.completed>0)openSchedule();
 // The high-priority home art loads first. If data saver is off, warm small upcoming figures
 // after first paint so advancing the line need not wait for an undecoded character.
 if(!navigator.connection?.saveData){

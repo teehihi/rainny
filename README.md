@@ -1,15 +1,34 @@
 # Mưa Tới! — Saigon Umbrella Rush
 
-**A cozy, 60-second browser arcade game.** You run a little umbrella counter in a rainy Saigon alley. Match the front customer's requested umbrella before their patience runs out. Keep the line moving as the weather goes from drizzle to downpour.
+**Ten neighborhood shifts and a separate 60-second arcade game.** You run a little umbrella counter in a rainy Saigon alley. Match the front customer's requested umbrella before their patience runs out. Keep the line moving as the weather goes from drizzle to downpour.
 
 ## Play
 
-1. Press **Mở hàng / Open shop**.
+1. Press **Mở hàng / Open shop** to open the full-screen Alley 17 campaign. Choose an unlocked stop, then press **Vào ca / Start shift**. **Săn kỷ lục / High score** opens the separate 60-second arcade mode.
 2. Read all three numbered requests. Match the umbrella on the green front ticket. Tap the matching umbrella, or use **1–4**. Each color also has its own shape.
 3. Three correct deliveries unlock ×2 and six unlock ×3. A correct follow-up within 1.4 seconds earns 25 extra points. A mistake costs 15 points, patience and the current streak. Lilac tickets arrive after 18 seconds. From second 39, every three deliveries fill a bus and pay 300 extra points. A missed customer or wrong umbrella preserves filled seats.
 4. Pause with **P**, **Esc** or the pause button. The game pauses when you switch tabs. The receipt gives the distance to the target. Replay uses the same opening seed and targets the next hundred above the best score, with an initial goal of 1,700. Your browser keeps your best score and language setting.
 
 This is a **web-first prototype**, not a Unity build. It requires no login, permissions or backend to run locally; the private preview is only for the owner's review and is not a judge-accessible link.
+
+## The ten shifts
+
+| Shift | Time | Pass condition |
+| --- | ---: | --- |
+| Mưa lất phất | 40 s | Help 12 people using two colors |
+| Tan tầm | 50 s | Help 22 people as the wait shortens |
+| Hẹn dưới mái hiên | 40 s | Build a streak of nine through a shower and a quieter spell |
+| Phiếu chợ sớm | 48 s | Serve four marked specials, one per five tickets |
+| Tay quen quầy ô | 42 s | Earn eight quick tips |
+| Trạm đầu hẻm | 46 s | Fill three buses after boarding opens at 15 s |
+| Hẻm hoa mơ | 50 s | Deliver five lilac umbrellas after the mix changes |
+| Phiên chợ mưa | 48 s | Reach 4,300 points with a recovery window |
+| Hai hồi còi | 54 s | Fill a bus in each of two separate boarding windows |
+| Chuyến cuối | 60 s | Serve at least 24 people and fill four buses in the final 21 seconds |
+
+Completing a shift unlocks the next one. Campaign progress and the arcade high score are stored separately in your browser. Each campaign retry uses the same seed. The test suite checks all ten win conditions and timed failures.
+
+[Campaign on a portrait screen](docs/screenshots/campaign-portrait.webp) · [Campaign in landscape](docs/screenshots/campaign-landscape.webp)
 
 ## Actual gameplay
 
@@ -31,7 +50,7 @@ npm run check
 python3 -m http.server 8080 --directory dist
 ```
 
-Open <http://localhost:8080/>. There is no install or build step. For static hosting, set the publish directory to `dist/`.
+Open <http://localhost:8080/>. There is no install or build step. For a single file that runs without a server, run `python3 tools/package-offline.py Mua-Toi.html` and open the result in your browser. For static hosting, set the publish directory to `dist/`.
 
 ## Art direction: Tiệm Ô Hẻm 17
 

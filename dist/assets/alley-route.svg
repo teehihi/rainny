@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 456" preserveAspectRatio="none">
+<title>Tuyến qua tiệm ô, chợ và bến xe Hẻm 17</title>
+<defs>
+  <linearGradient id="ground" x2=".27" y2="1"><stop stop-color="#92ce8b"/><stop offset=".58" stop-color="#c4df9a"/><stop offset="1" stop-color="#f0d690"/></linearGradient>
+  <linearGradient id="water" x2=".8" y2="1"><stop stop-color="#54bdbd"/><stop offset="1" stop-color="#86dcd0"/></linearGradient>
+  <linearGradient id="leaf" x2=".25" y2="1"><stop stop-color="#9ccd52"/><stop offset=".55" stop-color="#75b64f"/><stop offset="1" stop-color="#368963"/></linearGradient>
+  <pattern id="grass" width="33" height="29" patternUnits="userSpaceOnUse"><path d="m3 12 1-3 1 3 3-2m15 12 5-1" fill="none" stroke="#6ca171" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></pattern>
+  <pattern id="tiles" width="9" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="m0 0 9 0m-4 0v3" fill="none" stroke="#815b42" opacity=".32" stroke-width="1.3"/></pattern>
+  <g id="tree">
+    <ellipse cx="4" cy="3" rx="16" ry="6" fill="#4b866c" opacity=".26"/>
+    <path d="m-2 1 1-21h5L3 2z" fill="#886345"/><path d="m1-9-9-8m10 3 7-7" fill="none" stroke="#886345" stroke-width="3"/>
+    <path d="M-18-17q-4-10 4-14-1-10 9-11 7-8 15 0 12 1 11 12 8 11-3 17-10 5-17 0-12 3-19-4z" fill="#428b62"/>
+    <path d="M-18-22q-2-8 5-12 1-11 11-9 10-6 16 3 12 6 4 17-8 9-17 3-9 4-19-2z" fill="url(#leaf)"/>
+    <path d="M-11-33q2-7 10-7m7 3 4 2" fill="none" stroke="#bcda70" stroke-width="3.1" stroke-linecap="round"/>
+  </g>
+  <g id="shop">
+    <path d="m-45 9 19 8 67-12-13-7z" fill="#657e68" opacity=".33"/>
+    <path d="m-40-34 56-9 1 43-56 10z" fill="#ffe1a1"/><path d="m16-43 19 10v40L17 0z" fill="#d9aa73"/>
+    <path d="m-44-35 13-22 56-10 15 24-23 5z" fill="#cf7752"/>
+    <path d="m-44-35 13-22 56-10-9 24z" fill="currentColor"/><path d="m-44-35 13-22 56-10-9 24z" fill="url(#tiles)"/>
+    <path d="m-44-35 60-9 24 1v4l-24-1-60 10z" fill="#87674e"/>
+    <path d="m-33-22 42-7v11l-42 7z" fill="#297c77"/><path d="m-24-18 20-3" fill="none" stroke="#ffdf9e" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="m-32-4 3-10 38-7 4 10z" fill="currentColor"/><path d="m-24-7 2-8 5-1-1 8m10-2 1-8 5-1 1 8" fill="#fff0b5"/>
+    <path d="m-28 7 1-11 13-2v10z" fill="#38857b"/><path d="m-9 3 1-11 15-3v12z" fill="#669da0"/><path d="m23-25 7 4v12l-7-4z" fill="#7d9a87"/>
+  </g>
+  <g id="market">
+    <ellipse cx="2" cy="2" rx="26" ry="7" fill="#777f56" opacity=".28"/>
+    <path d="M-16-26v27m34-28v25" stroke="#815c43" stroke-width="3.5"/>
+    <path d="m-21-24 6-12 30-4 9 12-3 4-38 4z" fill="#e97654"/>
+    <path d="m-14-23 5-14 6-1-3 14m10-1 1-14 6-1 2 13" fill="#ffe4a1"/>
+    <path d="m-19-9 36-4 7 6-35 5z" fill="#ffcb77"/><path d="m-15-4 34-4v9l-34 5z" fill="#bc784f"/>
+    <g fill="#e98d45"><circle cx="-9" cy="-9" r="3"/><circle cx="-3" cy="-9.6" r="3"/></g><g fill="#8bb349"><circle cx="6" cy="-11" r="3.2"/><circle cx="12" cy="-11" r="3"/></g>
+  </g>
+  <g id="bus">
+    <ellipse cx="0" cy="5" rx="28" ry="6" fill="#5f7362" opacity=".42"/>
+    <path d="M-28-17q0-6 7-6h39q7 0 9 7l3 14q0 5-8 5h-44q-6 0-6-6z" fill="#237b71" stroke="#3c6354" stroke-width="1.6"/>
+    <path d="M-27-15h54l1 9h-56z" fill="#f6c95b"/><path d="M-20-18h28v9h-28zm33 0h7q3 0 5 8H13z" fill="#9bdddb"/>
+    <path d="M-11-18v9m10-9v9" stroke="#477e78" stroke-width="2"/><path d="M-21-22h37" stroke="#b1de99" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#364d50"><circle cx="-18" cy="3" r="5"/><circle cx="18" cy="3" r="5"/></g><g fill="#dac7a3"><circle cx="-18" cy="3" r="2"/><circle cx="18" cy="3" r="2"/></g>
+  </g>
+  <path id="canal" d="M-22 85C56 91 71 27 132 36S229 112 300 93s80-12 122-50"/>
+  <path id="road" d="M-12 432Q29 420 75 402C117 383 144 368 180 378S252 415 282 394Q335 368 308 311C293 279 254 272 219 280S149 307 119 286Q73 253 83 207C88 179 115 154 150 151S220 183 250 163C281 144 296 112 302 77Q306 51 348 39"/>
+</defs>
+<rect width="400" height="456" fill="url(#ground)"/><rect width="400" height="456" fill="url(#grass)"/>
+<!-- Garden plots and the canal behind the market. -->
+<path d="M0 152Q51 129 63 99L0 114zm400 47q-51-17-69 14l-24 44q69-19 93-1zm-400 170q43-13 55-46l-4-46q-23 27-51 24z" fill="#98c682"/>
+<g fill="none" stroke-linecap="round"><use xlink:href="#canal" stroke="#76ac83" stroke-width="55"/><use xlink:href="#canal" stroke="#f1d297" stroke-width="48"/><use xlink:href="#canal" stroke="url(#water)" stroke-width="38"/>
+<path d="m8 83 13-3m22-7 12-7m63-28 14 1m55 24 9 7m40 24 13 4m76-13 9-2m35-8 12-7" stroke="#b3ede0" stroke-width="2.5"/></g>
+<g><use xlink:href="#shop" transform="translate(47 50) scale(.72)" color="#efaa55"/><use xlink:href="#shop" transform="translate(188 40) scale(.72)" color="#78acab"/><use xlink:href="#shop" transform="translate(242 48) scale(.6)" color="#e68a64"/>
+<use xlink:href="#tree" transform="translate(3 40) scale(1.1)"/><use xlink:href="#tree" transform="translate(110 8) scale(.7)"/>
+<use xlink:href="#tree" transform="translate(83 116) scale(.7)"/><use xlink:href="#tree" transform="translate(112 120) scale(.52)"/>
+<use xlink:href="#shop" transform="translate(38 188) scale(.86)" color="#e28862"/><use xlink:href="#shop" transform="translate(-7 205) scale(.82)" color="#e7b451"/>
+<use xlink:href="#shop" transform="translate(364 184) scale(.75)" color="#61aaa4"/><use xlink:href="#shop" transform="translate(407 169) scale(.64)" color="#eaa75d"/>
+<use xlink:href="#market" transform="translate(164 240) scale(.9)"/><use xlink:href="#market" transform="translate(205 237) scale(.83)"/>
+<use xlink:href="#tree" transform="translate(245 232) scale(.76)"/><use xlink:href="#tree" transform="translate(266 225) scale(.55)"/>
+<use xlink:href="#tree" transform="translate(22 274) scale(.75)"/><use xlink:href="#tree" transform="translate(10 297) scale(.9)"/>
+<use xlink:href="#shop" transform="translate(29 378) scale(.72)" color="#71aaa0"/><use xlink:href="#shop" transform="translate(174 352) scale(.61)" color="#e9aa55"/>
+<use xlink:href="#tree" transform="translate(358 279) scale(.95)"/><use xlink:href="#tree" transform="translate(386 268) scale(.84)"/>
+<use xlink:href="#shop" transform="translate(384 395) scale(.92)" color="#d78670"/>
+<use xlink:href="#tree" transform="translate(136 460) scale(.8)"/><use xlink:href="#tree" transform="translate(167 466) scale(.94)"/><use xlink:href="#tree" transform="translate(340 450) scale(.74)"/>
+</g>
+<!-- Painted street edges and center stripe carry the player from shop to bus. -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><use xlink:href="#road" stroke="#81a477" stroke-width="36"/><use xlink:href="#road" stroke="#fff2bc" stroke-width="31"/><use xlink:href="#road" stroke="#e9bb77" stroke-width="22"/><use xlink:href="#road" stroke="#ffefb2" stroke-width="3.2" stroke-dasharray="7 8"/></g>
+<path d="m287 93 8-33m22 40 9-36" stroke="#937653" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(348 44) rotate(-12)"><use xlink:href="#bus"/></g>
+<g transform="translate(26 424)"><path d="M0 0v24" stroke="#856a48" stroke-width="4"/><path d="m-13 0 1-15 32 0 6 7-7 8z" fill="#227968" stroke="#eacf91" stroke-width="2"/><path d="M-7-6q6-12 13 0H-7m7 0v5q3 4 5 0" fill="#ffe5a3" stroke="#ffe5a3" stroke-width="1.5"/></g>
+</svg>

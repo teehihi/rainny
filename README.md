@@ -1,18 +1,12 @@
 <div align="center">
 
-# Mưa Tới!
+<a href="https://teehihi.itch.io/saigon-umbrella-rush"><img src="docs/screenshots/mua-toi-key-art.webp" alt="Mưa Tới! cover illustration: a frog in a yellow raincoat with a red umbrella in Sài Gòn" width="620"></a>
 
-**SAIGON UMBRELLA RUSH**
+# Mưa Tới! · Saigon Umbrella Rush
 
 Three tickets, one umbrella stand, and a Saigon downpour.
 
-**[▶ Play free on itch.io](https://teehihi.itch.io/saigon-umbrella-rush)** · [How to play](#how-to-play) · [Run locally](#run-locally)
-
-<sub>BROWSER ARCADE · 10 CAMPAIGN SHIFTS · 60-SECOND SCORE ATTACK · VI / EN</sub>
-
-<br>
-
-<img src="docs/screenshots/campaign-landscape.webp" alt="Mưa Tới! campaign selection in a rainy Saigon alley" width="900">
+**[▶ Play on itch.io](https://teehihi.itch.io/saigon-umbrella-rush)** · [Gameplay](#gameplay) · [Run locally](#run-locally)
 
 </div>
 
@@ -43,7 +37,7 @@ Campaign progress, arcade high scores and your language preference are stored lo
 
 <p align="center"><sub>Actual browser captures: a bus payout at the counter and the arcade receipt.</sub></p>
 
-[Portrait campaign](docs/screenshots/campaign-portrait.webp) · [In-game controls](docs/screenshots/buttons-play.webp) · [Desktop gameplay](docs/screenshots/last-bus-desktop.webp)
+[Landscape campaign](docs/screenshots/campaign-landscape.webp) · [Portrait campaign](docs/screenshots/campaign-portrait.webp) · [In-game controls](docs/screenshots/buttons-play.webp) · [Desktop gameplay](docs/screenshots/last-bus-desktop.webp)
 
 <details>
 <summary><strong>See all ten shifts</strong></summary>
@@ -121,3 +115,5 @@ ffmpeg -y -i /tmp/mua-phone.png -vf 'nlmeans=s=3:p=5:r=9' -c:v libwebp -quality 
 Design references, not asset sources: [Royal Match](https://www.dreamgames.com/games/royal-match) for readable match pieces and its [Super Light Ball](https://dreamgames.helpshift.com/hc/en/3-royal-match/faq/234-what-is-the-super-light-ball/) for a clear streak threshold; [Good Coffee, Great Coffee](https://tapblaze.com/gcgc/press/) for the counter viewpoint; [Hay Day](https://supercell.com/en/games/hayday/) for the miniature-world art direction. The [VNGGames Launchpad Apprentice](https://career.vng.com.vn/danh-cho-sinh-vien/vnggames-launchpad-apprentice) brief informed the prototype's focus on a testable hybrid-casual loop. Future tests could measure time to first delivery, errors by rain phase and second-shift starts; the build does not collect that data.
 
 </details>
+
+The promotional cover was created with OpenAI ImageGen using the original Blender frog as a reference. The screenshots above show the actual browser game.

@@ -34,13 +34,12 @@ art = module_text('art.js')
 art = art.replace('./assets/v5-umbrella-${color}.webp', '${localImage("umbrella",color)}')
 art = art.replace('./assets/v5-patron-${person.design}.webp', '${localImage("patron",person.design)}')
 game = module_text('game.js')
-game = game.replace("'./assets/v5-umbrella-'+i+'.webp'", 'localImage("umbrella",i)')
 game = game.replace("'./assets/v5-patron-'+n+'.webp'", 'localImage("patron",n)')
 
 script = ''.join([
     'const sprites=', json.dumps(sprites, sort_keys=True), ';\n',
     'const localImage=(type,id)=>sprites["v5-"+type+"-"+id+".webp"];\n',
-    module_text('shifts.js'), module_text('rules.js'), art, game,
+    module_text('shifts.js'), module_text('rules.js'), art, module_text('audio.js'), game,
 ])
 html = html.replace('<script type="module" src="./game.js"></script>',
                     f'<script type="module">{script}</script>')

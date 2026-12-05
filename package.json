@@ -3,5 +3,5 @@
   "version": "1.4.0",
   "private": true,
   "type": "module",
-  "scripts": {"test": "node --test", "check": "node --check dist/game.js && node --check dist/rules.js && node --check dist/art.js"}
+  "scripts": {"test": "node --test", "check": "node --check dist/game.js && node --check dist/rules.js && node --check dist/art.js && node --check dist/audio.js"}
 }

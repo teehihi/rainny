@@ -19,6 +19,8 @@ You're running an umbrella stand in Hẻm 17. The rain comes in waves, customers
 | **Hẻm 17 campaign** | Clear ten timed shifts with different goals: streaks, quick tips, special tickets and buses. Each clear unlocks the next stop. |
 | **60-second arcade** | Chase a high score through a single downpour. Build a streak, fill buses late in the run and beat the target on your receipt. |
 
+The rain on the awning, plucked delivery notes, bus bell and closing tune are original Web Audio synthesis for this game. The game generates the sound locally after a gesture, using one small reusable rain buffer. The speaker button remembers your choice. Pausing or hiding the tab silences the stand. Reduced-motion settings keep the three tickets in place and skip the umbrella flight and score bounce.
+
 Campaign progress, arcade high scores and your language preference are stored locally in the browser.
 
 ## How to play

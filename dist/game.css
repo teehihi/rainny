@@ -249,3 +249,15 @@
   .stage[data-screen="campaign"] .route-stop {width:44px;height:44px;font-size:20px}
   .stage[data-screen="campaign"] .route-stop[data-status="ready"] {width:50px;height:48px;font-size:24px}
 }
+
+
+/* The handoff travels below the active ticket; its artwork is shared with the tray. */
+#handoff{position:fixed;z-index:6;height:auto;opacity:0;pointer-events:none}
+#score{display:inline-block;transform-origin:center bottom}
+@media(prefers-reduced-motion:no-preference){
+  .stage[data-mode="results"] .receipt{animation:receipt-in 260ms ease-out both}
+  .stage[data-mode="results"] .receipt :is(.shift-tally,.receipt-stamp){animation:receipt-mark 220ms 170ms ease-out both}
+  @keyframes receipt-in{from{opacity:.35;translate:0 9px}to{opacity:1;translate:0 0}}
+  @keyframes receipt-mark{0%{opacity:0;scale:1.08}65%{opacity:1;scale:.97}100%{scale:1}}
+}
+@media(prefers-reduced-motion:reduce){#handoff{display:none}}

@@ -261,3 +261,84 @@
   @keyframes receipt-mark{0%{opacity:0;scale:1.08}65%{opacity:1;scale:.97}100%{scale:1}}
 }
 @media(prefers-reduced-motion:reduce){#handoff{display:none}}
+
+/* The end-of-shift sign borrows the painted metal, rolled rim and hardware of the stand. */
+.stage[data-mode="results"] .overlay{
+  overflow:auto;padding:22px 14px;background:radial-gradient(ellipse at 50% 43%,#20444819 12%,#103a4099 95%)
+}
+.stage[data-mode="results"] :is(.hud,.weather,.notice){visibility:hidden}
+.shift-sign{
+  --rim:#0c4846;position:relative;isolation:isolate;width:min(420px,100%);margin:auto;
+  padding:7px clamp(18px,4vw,32px) 20px;border:4px solid var(--rim);
+  border-radius:48% 48% 29px 29px / 62px 62px 29px 29px;
+  background:linear-gradient(157deg,#287e73,#145d59 50%,#104a48);
+  box-shadow:inset 0 0 0 2px #8ec0a2,inset 0 -8px #124540,0 5px #083e3d,0 12px 18px #12332d55;
+  color:#fffae6;text-align:center;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif
+}
+.shift-sign::before,.shift-sign::after{
+  content:"";position:absolute;top:64px;width:8px;height:8px;border:1px solid #73552b;border-radius:50%;
+  background:linear-gradient(150deg,#f5d694 43%,#99794e 45% 55%,#e8bd79 58%);box-shadow:0 1px 1px #073b3a
+}
+.shift-sign::before{left:13px}.shift-sign::after{right:13px}
+.sign-crown{position:relative;height:116px;width:210px;max-width:100%;margin:0 auto;display:grid;place-items:center}
+.sign-crown i{
+  position:absolute;width:96px;height:96px;border-radius:50%;border:2px solid #ecc976;
+  background:radial-gradient(at 40% 34%,#ffe5a5,#eab463);box-shadow:0 0 0 5px #428b77,0 0 0 6px #afd1a3
+}
+.sign-crown::before,.sign-crown::after{
+  content:"";position:absolute;top:50%;width:41px;height:11px;border-block:2px solid #e9ca83;
+  transform:skewY(-12deg);border-radius:45%
+}
+.sign-crown::before{left:0}.sign-crown::after{right:0;transform:skewY(12deg)}
+.sign-crown .umbrella{position:relative;display:block;width:148px;height:118px;object-fit:contain;transform:rotate(-9deg);filter:drop-shadow(0 3px 1px #29473c66)}
+.sign-heading p,.sign-heading h2,.sign-detail{margin:0}
+.sign-heading p{color:#d7edce;font-size:12px;font-weight:800;letter-spacing:.095em;text-transform:uppercase}
+.sign-heading h2{margin:2px 0 15px;font-size:clamp(36px,5vw,51px);line-height:1.08;font-weight:950;letter-spacing:-.045em;text-shadow:0 3px #124a44}
+.sign-tally{
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;margin:0 0 17px;padding:10px 3px 12px;
+  border:2px solid #103f3d;border-radius:13px;background:#0d4545;box-shadow:0 1px #69a68d,inset 0 2px #0c3b3a
+}
+.sign-tally div+div{border-inline-start:1px solid #549083}
+.sign-tally dt{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:#c7e2d4}
+.sign-tally dd{margin:2px 0 0;font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#ffe29a}
+.sign-tally div+div dd{color:#fff9df}
+.sign-detail{margin:-4px 1px 13px;color:#e1f1da;font-size:13px;line-height:1.4}
+.sign-actions{display:grid;gap:10px}
+.sign-actions button{font-family:inherit;font-weight:850;line-height:1.2;touch-action:manipulation}
+.sign-primary{
+  width:100%;min-height:53px;border:2px solid #513f29;border-radius:20px 20px 16px 16px;
+  background:linear-gradient(#ffe594,#ffc95b 68%,#f7b441);box-shadow:inset 0 2px #fff2c2,inset 0 -3px #e89d3d,0 3px #745237;
+  color:#393625;font-size:21px
+}
+.sign-primary i{display:inline-block;width:9px;height:9px;margin-left:13px;vertical-align:2px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.sign-secondary{display:flex;justify-content:center;gap:10px}
+.sign-secondary button{
+  min-width:96px;min-height:44px;padding:6px 14px;border:1.5px solid #85b99f;border-radius:14px;
+  background:#205f59;box-shadow:inset 0 1px #69a28b,0 2px #0a3938;color:#f5f8de;font-size:14px
+}
+.sign-actions button:active{translate:0 1px}.sign-actions button:focus-visible{outline:3px solid white;outline-offset:3px}
+.shift-sign[data-passed="false"] .sign-crown i{background:linear-gradient(#b2ded1,#70b3a7);border-color:#b2d4bb}
+.shift-sign[data-passed="false"] .sign-crown .umbrella{transform:rotate(9deg)}
+@media(prefers-reduced-motion:no-preference){
+  .stage[data-mode="results"] .shift-sign[data-passed="true"] .sign-crown .umbrella{transform-origin:52% 80%;animation:open-canopy 400ms cubic-bezier(.18,.8,.22,1) both}
+  .stage[data-mode="results"] .shift-sign .sign-tally dd{animation:raise-tally 240ms 150ms ease-out backwards}
+  @keyframes open-canopy{0%{transform:translateY(10px) rotate(-12deg) scale(.35,.78)}68%{transform:rotate(-6deg) scale(1.06,1.02)}100%{transform:rotate(-9deg)}}
+  @keyframes raise-tally{from{opacity:.45;transform:translateY(5px) scale(.93)}to{opacity:1;transform:none}}
+}
+@media(max-height:520px){
+  .stage[data-mode="results"] .overlay{padding:10px}.shift-sign{padding-block:6px 10px}
+  .sign-crown{height:64px;width:175px}.sign-crown i{width:54px;height:54px}.sign-crown .umbrella{width:88px;height:70px}
+  .sign-heading h2{font-size:32px;margin-bottom:8px}.sign-tally{padding-block:6px;margin-bottom:9px}
+  .sign-actions{gap:6px}.sign-primary{min-height:44px;font-size:18px}
+}
+.stage[data-mode="results"] :is(.customer .bubble,.patience,.instructions,.rack-caption){visibility:hidden}
+.sign-crown::before,.sign-crown::after{
+  top:47%;width:22px;height:4px;border:0;border-radius:100%;
+  background:#f2d395;box-shadow:5px -9px 0 -1px #d2c887,4px 9px 0 -1px #d2c887
+}
+.sign-crown::before{left:10px;transform:rotate(7deg)}
+.sign-crown::after{right:10px;transform:scaleX(-1) rotate(7deg)}
+@media(max-width:480px) and (min-height:680px){
+  .stage[data-mode="results"] .overlay{align-items:start;padding-top:clamp(22px,8.5dvh,84px)}
+  .shift-sign{width:min(332px,100%);margin:0 auto}
+}

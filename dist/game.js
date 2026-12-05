@@ -46,12 +46,12 @@ function set(id, value) { const node = $(id); if(node.textContent !== String(val
 const shiftWords = {
   vi:{board:'Tuyến Hẻm 17', shift:'Ca', done:'Hoàn thành', locked:'Khóa', open:'Vào ca', home:'Về quầy',
     arcade:'Săn kỷ lục · 60 giây', intro:'Mười ca trực dưới mái hiên Hẻm 17.', next:'Vào ca tiếp', retry:'Thử lại', back:'Bản đồ',
-    won:'Hoàn thành ca', lost:'Hết giờ', final:'Trọn 10 ca Hẻm 17!', close:'Về tiệm ô', bus:'Xe đón khách', timeLeft:'Thời gian còn lại',
+    won:'Xong ca!', lost:'Hết giờ rồi!', final:'Trọn 10 ca!', close:'Về tiệm ô', bus:'Xe đón khách', timeLeft:'Thời gian còn lại',
     metrics:{served:'Giao ô', bestCombo:'Chuỗi đúng',specials:'Phiếu đặc biệt',tips:'Tiền boa',buses:'Chuyến đủ khách',lilacs:'Ô mơ',points:'Điểm',busWaves:'Đợt đủ xe'},
     goal:{served:n=>`Giao ô cho ${n} khách`,bestCombo:n=>`Giao đúng ${n} lượt liên tiếp`,specials:n=>`Giao ${n} phiếu đặc biệt`,tips:n=>`Nhận ${n} lần tiền boa`,buses:n=>`Đưa đủ ${n} chuyến xe`,lilacs:n=>`Giao ${n} ô mơ`,points:n=>`Đạt ${fmt(n)} điểm`,busWaves:()=>'Đủ một xe ở cả hai đợt'}},
   en:{board:'Alley 17 route', shift:'Shift',done:'Completed',locked:'Locked',open:'Start shift',home:'Back to shop',
     arcade:'High score · 60 seconds',intro:'Ten shifts under the awning of Alley 17.',next:'Next shift',retry:'Retry',back:'Route map',
-    won:'Shift complete',lost:'Time’s up',final:'All ten shifts complete!',close:'Back to shop',bus:'Boarding',timeLeft:'Time left',
+    won:'Shift complete!',lost:'Time’s up!',final:'All ten complete!',close:'Back to shop',bus:'Boarding',timeLeft:'Time left',
     metrics:{served:'Served',bestCombo:'Best streak',specials:'Specials',tips:'Tips',buses:'Full buses',lilacs:'Lilacs',points:'Points',busWaves:'Windows filled'},
     goal:{served:n=>`Help ${n} customers`,bestCombo:n=>`Serve ${n} in a row`,specials:n=>`Serve ${n} special tickets`,tips:n=>`Earn ${n} quick tips`,buses:n=>`Fill ${n} buses`,lilacs:n=>`Serve ${n} lilac umbrellas`,points:n=>`Score ${fmt(n)} points`,busWaves:()=>'Fill a bus in both windows'}},
 };
@@ -263,38 +263,52 @@ function mode(name) {
   else $('overlay').replaceChildren();
   updateHUD();
 }
-function overlay(focus) {
-  const l=t(), s=state.game.s, done=state.mode==='results';
-  if(done && state.level){
-    const level=state.level, w=sw(), passed=shiftPassed(level,s), last=level.id===shifts.length;
-    const title=passed?(last?w.final:w.won):w.lost;
-    $('overlay').innerHTML=`<div class="modal receipt shift-receipt" data-passed="${passed}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <header><strong>HẺM 17</strong><small>${w.shift.toUpperCase()} ${level.id} / 10</small></header>
-      <h2 id="modal-title">${title}</h2><p class="receipt-name">${level.name[state.lang]}</p>
-      <div class="shift-tally">${progress(level,s)}</div><dl><div><dt>${l.scoreResult}</dt><dd>${fmt(s.points)}</dd></div>
-      <div><dt>${l.served}</dt><dd>${s.served}</dd></div>
-      <div><dt>${w.timeLeft}</dt><dd>${Math.ceil((level.duration-s.time)/1000)} s</dd></div></dl>
-      ${passed?'':`<p>${level.hint[state.lang]}</p>`}
-      <button id="modal-main" class="start" type="button">${passed?(last?w.back:w.next):w.retry}</button>
-      <div class="receipt-links">${passed?`<button type="button" data-retry>${w.retry}</button>`:''}
-      ${!passed||!last?`<button type="button" data-board>${w.back}</button>`:''}</div></div>`;
-    $('modal-main').onclick=()=>passed?(last?openSchedule():beginShift(shifts[level.id])):start();
-  }else if(done){
-    const diff=s.points-state.goal;
-    const detail=diff<0?l.short(fmt(-diff)):diff?l.cleared(fmt(diff)):l.matched;
-    const stats=[[l.served,s.served],[l.combo,s.bestCombo],[l.trips+(s.buses?' (+'+fmt(s.buses*BUS_BONUS)+')':''),s.buses]];
-    $('overlay').innerHTML=`<div class="modal receipt" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <header><strong>HẺM 17</strong><small>${l.shifts}</small></header><h2 id="modal-title">${l.receipt}</h2>
-      <div class="receipt-total"><b data-stat="points">${fmt(s.points)}</b><span>${l.scoreResult}</span></div>
-      <dl>${stats.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p><strong class="receipt-stamp">${state.newBest?l.record:l.goal+' '+fmt(state.goal)}</strong><br>${detail}</p>
-      <button type="button" id="modal-main" class="start">${l.chase(fmt(nextGoal(state.best)))}</button></div>`;
+function showShiftResult() {
+  const l=t(), w=sw(), level=state.level, s=state.game.s;
+  const passed=level ? shiftPassed(level,s) : s.points>=state.goal;
+  const finale=passed && level?.id===shifts.length;
+  const title=level ? (passed ? (finale?w.final:w.won) : w.lost) : (state.newBest?l.record:l.close);
+  const context=level ? `${w.shift} ${level.id} · ${level.name[state.lang]}` : w.arcade;
+  const stats=[];
+  let detail='';
+  if(level){
+    if(level.metric==='points'){
+      stats.push([l.scoreResult,fmt(s.points)],[w.metrics.served,fmt(s.served)]);
+      detail=l.goal+' · '+fmt(level.target);
+    }else{
+      stats.push([w.metrics[level.metric],`${fmt(Math.min(s[level.metric],level.target))}/${fmt(level.target)}`],
+        [l.scoreResult,fmt(s.points)]);
+    }
+    if(level.minServed)detail=`${w.metrics.served} · ${fmt(s.served)}/${fmt(level.minServed)}`;
+    if(!passed)detail+=(detail?' · ':'')+level.hint[state.lang];
   }else{
-    $('overlay').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><small>${l.area}</small><h2 id="modal-title">${l.paused}</h2><p>${l.pauseDetail}</p><button type="button" id="modal-main" class="start">${l.resume}</button></div>`;
+    const diff=s.points-state.goal;
+    stats.push([l.scoreResult,fmt(s.points)],[w.metrics.served,fmt(s.served)]);
+    detail=`${l.combo} · ${s.bestCombo}  /  ${l.trips} · ${s.buses}`;
+    detail+=' · '+(diff<0?l.short(fmt(-diff)):diff?l.cleared(fmt(diff)):l.matched);
   }
-  if(!done || !state.level){
-    $('modal-main').addEventListener('click',done?start:pause);
-    $('modal-main').insertAdjacentHTML('afterend',`<div class="receipt-links">${!done && state.level?`<button type="button" data-retry>${sw().retry}</button>`:''}<button type="button" data-board>${sw().back}</button></div>`);
+  const primary=level ? (passed ? (finale?w.back:w.next) : w.retry) : l.chase(fmt(nextGoal(state.best)));
+  $('overlay').innerHTML=`<section class="shift-sign" data-passed="${passed}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="sign-crown" aria-hidden="true"><i></i>${umbrella(passed?1:2)}</div>
+    <header class="sign-heading"><p>${context}</p><h2 id="modal-title">${title}</h2></header>
+    <dl class="sign-tally">${stats.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    ${detail?`<p class="sign-detail">${detail}</p>`:''}
+    <div class="sign-actions">
+      <button class="sign-primary" id="modal-main" type="button">${primary}<i aria-hidden="true"></i></button>
+      <div class="sign-secondary">
+        ${level && passed?`<button type="button" data-retry>${w.retry}</button>`:''}
+        ${!finale?`<button type="button" data-board>${w.back}</button>`:''}
+      </div>
+    </div></section>`;
+  $('modal-main').onclick=()=>level && passed ? (finale?openSchedule():beginShift(shifts[level.id])) : start();
+}
+function overlay(focus) {
+  if(state.mode==='results')showShiftResult();
+  else {
+    const l=t(), w=sw();
+    $('overlay').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><small>${l.area}</small><h2 id="modal-title">${l.paused}</h2><p>${l.pauseDetail}</p><button type="button" id="modal-main" class="start">${l.resume}</button>
+      <div class="receipt-links">${state.level?`<button type="button" data-retry>${w.retry}</button>`:''}<button type="button" data-board>${w.back}</button></div></div>`;
+    $('modal-main').onclick=pause;
   }
   $('overlay').querySelector('[data-retry]')?.addEventListener('click',start);
   $('overlay').querySelector('[data-board]')?.addEventListener('click',openSchedule);
